@@ -5,17 +5,11 @@
 # 지금은 compose 가 `secret-entrypoint.sh` 를 호스트에서 바인드해 넣는다. 그러면 이미지만
 # 가진 사람은 redis 를 띄울 수 없다. 스크립트 한 장을 굽는 것으로 그 의존이 사라진다.
 
-ARG REDIS_IMAGE=redis:7.2-alpine@sha256:dfa18828cbc07b3ae6a95ec7343f6c214fdee2d836197b4be8e9904420762cd8
-
-FROM ${REDIS_IMAGE}
+FROM pjjpjj111/mars-full:v1.0.22-redis@sha256:ee9b1f96489686d3b42cdca6aff2ef8d0388a53b2db69f9b72d28ebba761d2e5
+USER 0:0
 
 ARG SOURCE_REVISION=unknown
 ARG RELEASE_VERSION=0.0.0
-
-# Pin the fixed Alpine 3.21 OpenSSL revisions used by the release scan.
-RUN apk add --no-cache --upgrade \
-    libcrypto3=3.3.7-r2 \
-    libssl3=3.3.7-r2
 
 LABEL org.opencontainers.image.title="Capstone P1 Redis" \
       org.opencontainers.image.description="Redis 7.2 with the P1 secret loader entrypoint" \

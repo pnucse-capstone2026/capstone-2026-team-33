@@ -14,16 +14,16 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
 RUN npm run typecheck && npm run lint && npm test && npm run build
 
-FROM node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32 AS runtime
+FROM pjjpjj111/mars-full:v1.0.22-web@sha256:0f7d290c62b04f21f7b44915979bedf266914056d9377fcd87c24b12a0508150 AS runtime
+USER 0:0
+WORKDIR /
+RUN rm -rf /app /artifacts/team-b
 WORKDIR /app
 ARG SOURCE_REVISION=unknown
 ARG RELEASE_VERSION=dev
 LABEL org.opencontainers.image.source="https://github.com/robinhood0107/Capstone-AI-Trading-Coach" \
       org.opencontainers.image.revision="$SOURCE_REVISION" \
       org.opencontainers.image.version="$RELEASE_VERSION"
-RUN apk add --no-cache libcrypto3=3.5.9-r1 libssl3=3.5.9-r1 \
-    && rm -rf /usr/local/lib/node_modules/npm \
-    && rm -f /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_API_MODE=live
