@@ -193,15 +193,8 @@ class P1ReleaseWorkflowSecurityTest(unittest.TestCase):
             "# syntax=docker/dockerfile:1.10@sha256:865e5dd094beca432e8c0a1d5e1c465db5f998dca4e439981029b3b81fb39ed5",
             dockerfile,
         )
-        self.assertIn("postgres:16.14-alpine3.24@sha256:", dockerfile)
-        self.assertIn("libcrypto3=3.5.9-r1", dockerfile)
-        self.assertIn("libssl3=3.5.9-r1", dockerfile)
-        self.assertIn("libuuid=2.42.3-r1", dockerfile)
-        self.assertIn("PGVECTOR_VERSION=0.8.6", dockerfile)
-        self.assertIn(
-            "PGVECTOR_SHA256=10bf9938906e5d643bbc4a7eea104b6f57ba4898e5b76b20e60484ea1d5a7f8f",
-            dockerfile,
-        )
+        self.assertRegex(dockerfile, r"(?m)^FROM pjjpjj111/mars-full:v1[.]0[.]22-postgres@sha256:[0-9a-f]{64}$")
+        self.assertNotIn("apk add", dockerfile)
         self.assertIn("RUN rm -f /usr/local/bin/gosu", dockerfile)
         self.assertIn("USER 70:70", dockerfile)
         self.assertIn("${P1_POSTGRES_IMAGE:-capstone-postgres-pgvector:p1-local}", compose)
@@ -209,13 +202,25 @@ class P1ReleaseWorkflowSecurityTest(unittest.TestCase):
         self.assertIn("COSIGN_POSTGRES_MANIFEST", verifier)
         self.assertIn("GITHUB_POSTGRES", verifier)
 
-    def test_redis_image_pins_fixed_alpine_openssl_packages(self) -> None:
+    def test_redis_image_pins_runtime_with_openssl(self) -> None:
         dockerfile = (REPOSITORY_ROOT / "deploy" / "p1" / "docker" / "redis.Dockerfile").read_text(
             encoding="utf-8"
         )
-        self.assertIn("redis:7.2-alpine@sha256:", dockerfile)
-        self.assertIn("libcrypto3=3.3.7-r2", dockerfile)
-        self.assertIn("libssl3=3.3.7-r2", dockerfile)
+        self.assertRegex(dockerfile, r"(?m)^FROM pjjpjj111/mars-full:v1[.]0[.]22-redis@sha256:[0-9a-f]{64}$")
+        self.assertNotIn("apk add", dockerfile)
+
+    def test_source_build_uses_pinned_images_without_system_package_installers(self) -> None:
+        for relative in (
+            "deploy/p1/docker/decision-platform.Dockerfile",
+            "workspaces/experience-dashboard/Dockerfile",
+            "workspaces/return-engine/Dockerfile",
+        ):
+            with self.subTest(dockerfile=relative):
+                dockerfile = (REPOSITORY_ROOT / relative).read_text(encoding="utf-8")
+                for line in dockerfile.splitlines():
+                    if line.startswith("FROM "):
+                        self.assertRegex(line, r"@sha256:[0-9a-f]{64}(?: |$)")
+                self.assertNotRegex(dockerfile, r"\b(?:apk add|apt-get install|pip install)\b")
 
     def test_runtime_images_and_secret_boundary_are_pinned(self) -> None:
         python_dockerfile = (

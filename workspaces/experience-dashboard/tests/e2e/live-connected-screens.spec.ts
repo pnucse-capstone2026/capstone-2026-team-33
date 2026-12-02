@@ -70,9 +70,9 @@ test('newly connected screens render against the live Spring API', async ({ page
   // ── 내 원칙: 바뀐 기록 (원칙이 있으면 이력, 없으면 원칙 만들기) ──────────────
   await navRail.getByRole('link', { name: /^내 원칙/ }).click();
   await expect(page.getByRole('heading', { name: '내 투자 원칙' })).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: '바뀐 기록' }).or(page.getByRole('heading', { name: '원칙 만들기' })),
-  ).toBeVisible();
+  const history = page.getByRole('heading', { name: '바뀐 기록' });
+  await expect(history.or(page.getByRole('heading', { name: '원칙 만들기' }))).toBeVisible();
+  const hasPrinciple = await history.isVisible();
 
   // ── 자동운용: v3 상태 필드와 Kill Switch 조작 ────────────────────────────────
   await navRail.getByRole('link', { name: /^자동운용/ }).click();
@@ -100,22 +100,26 @@ test('newly connected screens render against the live Spring API', async ({ page
   // ── 주문 검토: 관문 여섯과 최근 체결 ────────────────────────────────────────
   await page.getByRole('link', { name: /최근 주문 판정 보기/ }).click();
   await expect(page.getByRole('heading', { name: '주문 검토' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '주문 내기' })).toBeVisible();
-  // 관문 라벨은 목록 항목 안에서 찾는다. '내용 확인' 은 버튼에도 같은 글자가 있어
-  // 화면 전체에서 찾으면 둘이 잡힌다.
-  for (const gate of [
-    '자동운용 상태 확인',
-    '긴급 중지 상태 확인',
-    '주문가능금액 확인',
-    '원칙 판정 확인',
-    '내용 확인',
-    // 화면 문구에 계좌 종류를 박지 않는다. 계좌는 서버가 준 brokerageMode 배지가 말한다.
-    '승인된 주문 경로',
-  ]) {
-    await expect(page.getByRole('listitem').filter({ hasText: gate }).first()).toBeVisible();
+  if (hasPrinciple) {
+    await expect(page.getByRole('heading', { name: '주문 내기' })).toBeVisible();
+    // 관문 라벨은 목록 항목 안에서 찾는다. '내용 확인' 은 버튼에도 같은 글자가 있어
+    // 화면 전체에서 찾으면 둘이 잡힌다.
+    for (const gate of [
+      '자동운용 상태 확인',
+      '긴급 중지 상태 확인',
+      '주문가능금액 확인',
+      '원칙 판정 확인',
+      '내용 확인',
+      // 화면 문구에 계좌 종류를 박지 않는다. 계좌는 서버가 준 brokerageMode 배지가 말한다.
+      '승인된 주문 경로',
+    ]) {
+      await expect(page.getByRole('listitem').filter({ hasText: gate }).first()).toBeVisible();
+    }
+    // 아직 아무것도 입력하지 않았으므로 확인 단계로 넘어갈 수 없다.
+    await expect(page.getByRole('button', { name: '내용 확인' })).toBeDisabled();
+  } else {
+    await expect(page.getByText('활성 원칙이 없습니다.', { exact: true })).toBeVisible();
   }
-  // 아직 아무것도 입력하지 않았으므로 확인 단계로 넘어갈 수 없다.
-  await expect(page.getByRole('button', { name: '내용 확인' })).toBeDisabled();
   await expect(page.getByRole('heading', { name: '최근 체결' })).toBeVisible();
 
   // ── 설정: 시스템 상태 ───────────────────────────────────────────────────────

@@ -1,17 +1,12 @@
-FROM python:3.12.14-slim@sha256:7a8b475003c4fe15a2cd4e55e5cfc2f3560bdc9333d624f24cdd6d4340fd7a17
+FROM ghcr.io/astral-sh/uv:0.11.26@sha256:3d868e555f8f1dbc324afa005066cd11e1053fc4743b9808ca8025283e65efa5 AS uv
+FROM python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONPATH=/app/src
 ENV PATH=/app/.venv/bin:$PATH
 ENV MPLCONFIGDIR=/tmp/matplotlib
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
-        libssl3t64=3.5.9-1~deb13u1 \
-        openssl=3.5.9-1~deb13u1 \
-        openssl-provider-legacy=3.5.9-1~deb13u1 \
-    && rm -rf /var/lib/apt/lists/*
-RUN python -m pip install --no-cache-dir uv==0.11.26
+COPY --from=uv /uv /usr/local/bin/uv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-cache
 COPY src ./src

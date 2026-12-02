@@ -5,7 +5,7 @@ import { orderStatusLabel } from '@/shared/lib/labels';
 import { api } from '@/shared/api/endpoints';
 import { newIdempotencyKey } from '@/shared/api/client';
 import { toErrorState, useResource } from '@/shared/lib/useResource';
-import { ready } from '@/shared/lib/viewState';
+import { empty, ready } from '@/shared/lib/viewState';
 import { formatKrw, formatKstDateTime } from '@/shared/lib/format';
 import { AsyncBoundary } from '@/shared/ui/AsyncBoundary';
 import { Panel } from '@/shared/ui/Panel';
@@ -56,7 +56,7 @@ export function OrderTicket() {
     const principle =
       principles.data.items.find((item) => item.status === 'ACTIVE') ?? principles.data.items[0];
     if (!principle) {
-      throw new Error('활성 원칙이 없습니다. 먼저 내 원칙 화면에서 원칙을 만드세요.');
+      return empty<TicketContext>('활성 원칙이 없습니다.', '먼저 내 원칙 화면에서 원칙을 만드세요.');
     }
     // Kill Switch 는 곁다리다. 못 읽어도 화면은 뜨고, 관문이 "아직 모른다"로 남는다.
     const killSwitch = await api

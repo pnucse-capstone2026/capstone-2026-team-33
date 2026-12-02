@@ -124,7 +124,7 @@ demo_clone() {
   "$DOCKER_BIN" volume inspect "$source" >/dev/null 2>&1 || die DEMO_CLONE_SOURCE_VOLUME_MISSING
   "$DOCKER_BIN" volume rm -f "$target" >/dev/null 2>&1 || true
   "$DOCKER_BIN" volume create "$target" >/dev/null
-  "$DOCKER_BIN" run --rm -v "$source":/from:ro -v "$target":/to     --entrypoint sh alpine:3 -c 'cd /from && tar cf - . | (cd /to && tar xf -)' >/dev/null
+  "$DOCKER_BIN" run --rm -v "$source":/from:ro -v "$target":/to     --entrypoint sh alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf -c 'cd /from && tar cf - . | (cd /to && tar xf -)' >/dev/null
   printf 'CAPSTONE_DEMO_CLONE=PASS
 '
 }

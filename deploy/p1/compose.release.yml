@@ -428,6 +428,7 @@ services:
       DECISION_SOURCE_WRITER_OFFLINE_TARGET: local
       SERVER_ADDRESS: 0.0.0.0
       SERVER_PORT: '8080'
+      P1_DASHBOARD_PORT: ${P1_DASHBOARD_PORT:-3000}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
       MARS_PUBLIC_SURFACE_MODE: ${MARS_PUBLIC_SURFACE_MODE:-LOCAL}
       MARS_PUBLIC_ORIGIN: ${MARS_PUBLIC_ORIGIN:-}
@@ -1259,7 +1260,7 @@ services:
   tls-proxy:
     profiles:
       - tls
-    image: nginx:1.29-alpine
+    image: nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de
     platform: linux/amd64
     user: 65532:65532
     group_add:

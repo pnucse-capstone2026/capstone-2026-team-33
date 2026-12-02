@@ -29,7 +29,8 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev
 USER 65532:65532
 
 # hadolint ignore=DL3029
-FROM --platform=linux/amd64 cgr.dev/chainguard/wolfi-base:latest@sha256:a31344ab2cb8618db84f535eec56f76f6178b142cb92cb2e48676cc2dcebea72
+FROM --platform=linux/amd64 pjjpjj111/mars-full:v1.0.22-api@sha256:d409266cec9e60d0c453573c62ae276403c8d733ca080c4e9a1afe17dbc24385
+USER 0:0
 ARG SOURCE_REVISION=unknown
 ARG RELEASE_VERSION=dev
 LABEL org.opencontainers.image.title="Capstone Decision Platform" \
@@ -38,7 +39,9 @@ LABEL org.opencontainers.image.title="Capstone Decision Platform" \
       org.opencontainers.image.revision="$SOURCE_REVISION" \
       org.opencontainers.image.version="$RELEASE_VERSION" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
-RUN apk add --no-cache openjdk-25-jre=25.0.4.1-r0 python-3.14=3.14.7-r1 libgomp=16.2.0-r0
+# 릴리스의 시스템 런타임을 쓰고 애플리케이션과 시드는 이 커밋에서 다시 빌드한다.
+WORKDIR /
+RUN rm -rf /app /opt/venv /opt/capstone
 ENV JAVA_HOME=/usr/lib/jvm/java-25-openjdk \
     PATH=/opt/venv/bin:/usr/lib/jvm/java-25-openjdk/bin:$PATH \
     PYTHONUNBUFFERED=1 \
